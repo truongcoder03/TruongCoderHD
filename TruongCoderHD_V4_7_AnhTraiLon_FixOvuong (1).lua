@@ -1,5 +1,5 @@
 --[[
- TRUONG CODER HD | V4.16 ELITE PROFILE UI
+ TRUONG CODER HD | V4.15.1 • FIX VERSION + MELEE + 1 EMBED - GITHUB ONLY ACC CARD PREMIUM
  Discord island + opt-in account summary + Melee watch (real fruit thumbnails), 4 ESP tags, Speed/Jump, Noclip, NPC Auto Attack & Water Walk.
  Your photo is embedded in this single file as a local GUI logo.
  No Auto Quest/Teleport/Fly/Auto Levi. Attack only targets nearby NPCs.
@@ -10972,7 +10972,7 @@ local progress=corners(create("Frame",progressBG,{
 }),8)
 
 hub=corners(create("Frame",screen,{
-    Size=UDim2.fromOffset(760,620),
+    Size=UDim2.fromOffset(570,434),
     AnchorPoint=Vector2.new(.5,.5),
     Position=UDim2.fromScale(S.hubX,S.hubY),
     BackgroundColor3=T.background,
@@ -10980,8 +10980,7 @@ hub=corners(create("Frame",screen,{
     Active=true,
     Visible=false
 }),16)
-local hubStroke=border(hub,T.violet,2.2,0.03)
-create("UIGradient",hubStroke,{Color=ColorSequence.new(T.cyan,T.violet,T.rose)})
+border(hub,T.cyan,1.6,0.1)
 create("UIGradient",hub,{
     Color=ColorSequence.new(T.background,T.surface),
     Rotation=50
@@ -10991,47 +10990,36 @@ local function rescale()
     local camera=workspace.CurrentCamera
     if camera then
         local v=camera.ViewportSize
-        scale.Scale=math.clamp(math.min((v.X-18)/760,(v.Y-24)/620),0.42,1)
+        scale.Scale=math.clamp(math.min((v.X-18)/570,(v.Y-24)/434),0.42,1)
     end
 end
 rescale()
 
--- Soft logo watermark behind the complete hub (uses the logo already embedded in this file).
-if logoAsset then
-    create("ImageLabel",hub,{
-        Name="TC_LOGO_WATERMARK", BackgroundTransparency=1, Image=logoAsset,
-        ImageTransparency=0.88, ImageColor3=color(145,190,255),
-        Size=UDim2.fromOffset(360,360), Position=UDim2.new(1,-380,0,145),
-        ScaleType=Enum.ScaleType.Fit, ZIndex=0
-    })
-end
 local header=create("Frame",hub,{
     BackgroundTransparency=1,
-    Size=UDim2.new(1,0,0,68),
+    Size=UDim2.new(1,0,0,74),
     Active=true
 })
 local avatar=iconImage(header,51)
 avatar.Position=UDim2.fromOffset(13,11)
-local title=label(header,"TRUONG CODER  •  ELITE",22,T.cyan)
+local title=label(header,"TRUONG CODER",20,T.cyan)
 title.Position=UDim2.fromOffset(78,11)
 title.Size=UDim2.fromOffset(356,29)
-local subtitle=label(header,"BLOX FRUITS  •  PREMIUM CONTROL CENTER",12,T.violet)
+local subtitle=label(header,"SEA WATCH  •  ACCOUNT REPORT  •  V4.15.1",11,T.muted)
 subtitle.Position=UDim2.fromOffset(79,39)
 subtitle.Size=UDim2.fromOffset(356,20)
-local headLine=corners(create("Frame",hub,{Position=UDim2.fromOffset(78,70),Size=UDim2.fromOffset(470,3),BackgroundColor3=T.violet,BorderSizePixel=0}),3)
-create("UIGradient",headLine,{Color=ColorSequence.new(T.cyan,T.violet,T.rose)})
 local collapse=button(header,"−",T.surface3)
-collapse.Position=UDim2.fromOffset(665,15)
-collapse.Size=UDim2.fromOffset(40,38)
+collapse.Position=UDim2.fromOffset(474,19)
+collapse.Size=UDim2.fromOffset(36,33)
 collapse.TextSize=19
 local exit=button(header,"×",color(110,37,62))
-exit.Position=UDim2.fromOffset(711,15)
-exit.Size=UDim2.fromOffset(40,38)
+exit.Position=UDim2.fromOffset(517,19)
+exit.Size=UDim2.fromOffset(36,33)
 exit.TextSize=19
 
 local bar=corners(create("Frame",hub,{
-    Position=UDim2.fromOffset(12,244),
-    Size=UDim2.fromOffset(154,356),
+    Position=UDim2.fromOffset(11,77),
+    Size=UDim2.fromOffset(137,313),
     BackgroundColor3=T.surface,
     BorderSizePixel=0
 }),10)
@@ -11040,13 +11028,13 @@ local nav={}
 local toggleSetters={}
 for index,id in ipairs({"ESP","MOVE","FARM","ISLANDS","WEBHOOK","ACC","SETTINGS"}) do
     local b=button(bar,id)
-    b.Size=UDim2.fromOffset(138,42)
-    b.Position=UDim2.fromOffset(8,9+(index-1)*50)
+    b.Size=UDim2.fromOffset(123,36)
+    b.Position=UDim2.fromOffset(7,8+(index-1)*43)
     nav[id]=b
     local page=corners(create("ScrollingFrame",hub,{
         Name=id,
-        Position=UDim2.fromOffset(178,244),
-        Size=UDim2.fromOffset(570,356),
+        Position=UDim2.fromOffset(156,77),
+        Size=UDim2.fromOffset(403,313),
         BackgroundColor3=T.surface,
         BorderSizePixel=0,
         ScrollBarThickness=3,
@@ -11074,99 +11062,6 @@ for index,id in ipairs({"ESP","MOVE","FARM","ISLANDS","WEBHOOK","ACC","SETTINGS"
     end))
     pages[id]=page
 end
-
-do
--- Dedicated large logo banner above the live player profile.
-local logoBar=corners(create("Frame",hub,{
-    Name="TRUONG_CODER_LOGO_BAR",Position=UDim2.fromOffset(178,78),Size=UDim2.fromOffset(570,78),
-    BackgroundColor3=T.surface,BorderSizePixel=0,ClipsDescendants=true
-}),12)
-border(logoBar,T.cyan,1.7,0.08)
-create("UIGradient",logoBar,{Color=ColorSequence.new(T.surface,T.surface3),Rotation=0})
-local logoGlow=corners(create("Frame",logoBar,{
-    Position=UDim2.fromOffset(7,7),Size=UDim2.fromOffset(64,64),
-    BackgroundColor3=T.surface3,BorderSizePixel=0
-}),10)
-border(logoGlow,T.violet,1.5,0.08)
-if logoAsset then
-    create("ImageLabel",logoGlow,{
-        Name="LARGE_TC_LOGO",BackgroundTransparency=1,Image=logoAsset,
-        Size=UDim2.fromScale(1,1),ScaleType=Enum.ScaleType.Fit
-    })
-else
-    local fallback=label(logoGlow,"TC",20,T.cyan)
-    fallback.Size=UDim2.fromScale(1,1)
-    fallback.TextXAlignment=Enum.TextXAlignment.Center
-end
-local logoTitle=label(logoBar,"TRUONG CODER",17,T.cyan)
-logoTitle.Position=UDim2.fromOffset(84,15); logoTitle.Size=UDim2.fromOffset(300,24)
-local logoSubtitle=label(logoBar,"OFFICIAL LOGO  •  BLOX FRUITS ELITE HUB",10,T.violet)
-logoSubtitle.Position=UDim2.fromOffset(85,39); logoSubtitle.Size=UDim2.fromOffset(420,17)
-local logoAccent=corners(create("Frame",logoBar,{
-    Position=UDim2.new(1,-7,0,10),Size=UDim2.fromOffset(3,58),
-    BackgroundColor3=T.cyan,BorderSizePixel=0
-}),3)
-create("UIGradient",logoAccent,{Color=ColorSequence.new(T.cyan,T.violet,T.rose),Rotation=90})
-
--- Player profile strip: live values from the local character/leaderstats.
-local profileCard=corners(create("Frame",hub,{
-    Name="PLAYER_PROFILE_CARD",Position=UDim2.fromOffset(178,164),Size=UDim2.fromOffset(570,72),
-    BackgroundColor3=T.surface,BorderSizePixel=0
-}),12)
-border(profileCard,T.violet,1.4,0.18)
-local profileAvatar=corners(create("ImageLabel",profileCard,{
-    BackgroundColor3=T.surface3,BorderSizePixel=0,Size=UDim2.fromOffset(54,54),Position=UDim2.fromOffset(9,9),
-    Image="",ScaleType=Enum.ScaleType.Crop
-}),10)
-border(profileAvatar,T.cyan,1.5,0.12)
-local profileName=label(profileCard,LocalPlayer.DisplayName.."  •  @"..LocalPlayer.Name,14,T.text)
-profileName.Position=UDim2.fromOffset(72,5); profileName.Size=UDim2.fromOffset(475,22)
-local profileStats=label(profileCard,"LV --   |   BELI --   |   FRAGMENTS -- F",12,T.mint)
-profileStats.Position=UDim2.fromOffset(72,28); profileStats.Size=UDim2.fromOffset(475,18)
-local profileGear=label(profileCard,"MELEE --   •   SWORD --   •   GUN --",10,T.yellow)
-profileGear.Position=UDim2.fromOffset(72,47); profileGear.Size=UDim2.fromOffset(490,18)
-local function findStat(names)
-    local roots={LocalPlayer:FindFirstChild("leaderstats"),LocalPlayer:FindFirstChild("Data")}
-    for _,root in ipairs(roots) do
-        if root then
-            for _,name in ipairs(names) do
-                local v=root:FindFirstChild(name,true)
-                if v then
-                    local ok,val=pcall(function() return v.Value end)
-                    if ok and val~=nil then return tostring(val) end
-                end
-            end
-        end
-    end
-    return "--"
-end
-local function equippedGear()
-    local found={melee="--",sword="--",gun="--"}
-    local char=LocalPlayer.Character
-    if not char then return found end
-    for _,tool in ipairs(char:GetChildren()) do
-        if tool:IsA("Tool") then
-            local n=tool.Name
-            local low=n:lower()
-            if low:find("fighting",1,true) or low:find("combat",1,true) or low:find("karate",1,true) or low:find("claw",1,true) or low:find("godhuman",1,true) or low:find("sharkman",1,true) or low:find("death step",1,true) or low:find("sanguine",1,true) or low:find("superhuman",1,true) or low:find("dragon talon",1,true) or low:find("electro",1,true) or low:find("dark step",1,true) then found.melee=n
-            elseif low:find("gun",1,true) or low:find("rifle",1,true) or low:find("slingshot",1,true) or low:find("bazooka",1,true) then found.gun=n
-            else found.sword=n end
-        end
-    end
-    return found
-end
-local function refreshProfile()
-    profileName.Text=LocalPlayer.DisplayName.."  •  @"..LocalPlayer.Name
-    profileStats.Text="LV "..findStat({"Level","Lv"}).."   |   🟢 BELI "..findStat({"Beli","Money","Cash"}).."   |   🟣 "..findStat({"Fragments","Fragment"}).." F"
-    local g=equippedGear()
-    profileGear.Text="MELEE "..g.melee.."   •   SWORD "..g.sword.."   •   GUN "..g.gun
-end
- task.spawn(function()
-    local ok,thumb=pcall(function() return Players:GetUserThumbnailAsync(LocalPlayer.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size150x150) end)
-    if ok and thumb then profileAvatar.Image=thumb end
-    while running and profileCard.Parent do refreshProfile(); task.wait(3) end
-end)
-end -- private profile UI scope
 
 local function tab(id)
     for key,page in pairs(pages) do
@@ -11357,22 +11252,14 @@ local function toggle(page,message,key)
     local caption=label(row,message,12,T.text)
     caption.Position=UDim2.fromOffset(9,3)
     caption.Size=UDim2.new(1,-97,1,-6)
-    local track=corners(create("TextButton",row,{
-        Size=UDim2.fromOffset(58,30),Position=UDim2.new(1,-69,.5,-15),
-        BackgroundColor3=S[key] and color(16,153,124) or color(67,78,99),
-        BorderSizePixel=0,Text="",AutoButtonColor=false
-    }),15)
-    local knob=corners(create("Frame",track,{
-        Size=UDim2.fromOffset(24,24),Position=S[key] and UDim2.new(1,-27,.5,-12) or UDim2.fromOffset(3,3),
-        BackgroundColor3=color(245,249,255),BorderSizePixel=0
-    }),12)
-    border(track,S[key] and T.mint or T.muted,1,0.25)
+    local tap=button(row,S[key] and "BẬT" or "TẮT",S[key] and color(18,131,102) or color(105,52,68))
+    tap.Size=UDim2.fromOffset(78,32)
+    tap.Position=UDim2.new(1,-86,.5,-16)
     toggleSetters[key]=function()
-        local enabled=not not S[key]
-        TweenService:Create(track,TweenInfo.new(.16,Enum.EasingStyle.Quad),{BackgroundColor3=enabled and color(16,153,124) or color(67,78,99)}):Play()
-        TweenService:Create(knob,TweenInfo.new(.16,Enum.EasingStyle.Quad),{Position=enabled and UDim2.new(1,-27,.5,-12) or UDim2.fromOffset(3,3)}):Play()
+        tap.Text=S[key] and "BẬT" or "TẮT"
+        tap.BackgroundColor3=S[key] and color(18,131,102) or color(105,52,68)
     end
-    on(track.MouseButton1Click:Connect(function()
+    on(tap.MouseButton1Click:Connect(function()
         S[key]=not S[key]
         -- Water walking needs body collision; Noclip and Water Walk cannot both stay active.
         if key == "waterWalk" and S.waterWalk and S.noclip then
@@ -11407,8 +11294,8 @@ local function toggle(page,message,key)
 end
 
 statusLabel=label(hub,"Sẵn sàng • Dang tai du lieu...",10,T.mint)
-statusLabel.Size=UDim2.fromOffset(720,22)
-statusLabel.Position=UDim2.fromOffset(16,532)
+statusLabel.Size=UDim2.fromOffset(538,26)
+statusLabel.Position=UDim2.fromOffset(15,400)
 
 local espPage=pages.ESP
 addLabel(espPage,"✦ ESP 4 DAO SU KIEN",25,17,T.cyan)
@@ -11911,6 +11798,13 @@ local function scanWorld()
     end
     activeEvents=eventsFound
     local evtCount=0
+    -- SEA WATCH: re-arm each event after it disappears, so a later spawn
+    -- can send its embedded AI poster again during the same script session.
+    for id in pairs(EVENTS) do
+        if not eventsFound[id] then
+            alerted[id]=nil
+        end
+    end
     for id,entry in pairs(eventsFound) do
         evtCount=evtCount+1
         if not alerted[id] then
@@ -11918,6 +11812,8 @@ local function scanWorld()
             lastFoundEvent=EVENTS[id].name.." | "..positionString(entry.pos)
             if S.autoDiscord and S.webhook~="" then
                 sendDiscord(id,entry.pos,false)
+            elseif S.autoDiscord then
+                status("Da thay "..EVENTS[id].name..", nhung chua co Webhook Discord hop le",false)
             end
             notice("SEA EVENT", "Detected: "..EVENTS[id].name)
         end
@@ -12295,7 +12191,7 @@ task.spawn(function()
     loading:Destroy()
     hub.Visible=true
     uiReady=true
-    status("TRUONG CODER V4.16 ELITE UI ĐÃ NẠP • PLAYER PROFILE LIVE",true)
+    status("TRUONG CODER V4.15.1 ĐÃ NẠP • VÀO ACC ĐỂ TEST",true)
 end)
 
 task.spawn(function()
@@ -12310,5 +12206,5 @@ task.spawn(function()
 end)
 
 tab("ESP")
-print("[TC VERSION CHECK] TRUONG CODER HD V4.16 ELITE PROFILE UI | LIVE PLAYER CARD", "saved:", wasLoaded)
-notice("TRUONG CODER V4.16 ELITE", "Đã nạp giao diện hồ sơ nhân vật mới.")
+print("[TC VERSION CHECK] TRUONG CODER HD V4.15.1 | 1 EMBED | MELEE FIX | GITHUB ONLY", "saved:", wasLoaded)
+notice("TRUONG CODER V4.15.1", "Đã nạp bản mới. Vào ACC > GỬI BÁO CÁO.")
