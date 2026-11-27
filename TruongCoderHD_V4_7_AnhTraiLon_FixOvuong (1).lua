@@ -1,5 +1,5 @@
 --[[
- TRUONG CODER HD | V4.16 • PREMIUM HUD + MELEE + 1 EMBED - GITHUB ONLY ACC CARD PREMIUM
+ TRUONG CODER HD | V4.15.1 • FIX VERSION + MELEE + 1 EMBED - GITHUB ONLY ACC CARD PREMIUM
  Discord island + opt-in account summary + Melee watch (real fruit thumbnails), 4 ESP tags, Speed/Jump, Noclip, NPC Auto Attack & Water Walk.
  Your photo is embedded in this single file as a local GUI logo.
  No Auto Quest/Teleport/Fly/Auto Levi. Attack only targets nearby NPCs.
@@ -8113,42 +8113,28 @@ sendAccountReport = function(isManual)
             local race = safe(p.race,38)
             local sea = safe(p.sea,48)
             local currentFruit = safe(p.fruit,50)
-            -- V4.15.1: chỉ MỘT embed, MỘT webhook POST. Discord không hỗ trợ tô màu từng chữ.
-            -- Dùng ký hiệu xanh lá/tím; không tạo 5 embed lẻ như bản 4.13.4.
-            local function section(title, body)
-                return "**" .. title .. "**\n" .. body
-            end
-            local profileBlock = table.concat({
-                "### 👤  @" .. user,
-                "*" .. display .. "*",
-                "`⚡ LV " .. lv .. "`  `🐉 " .. race .. "`  `🌊 " .. sea .. "`",
-                "🍈 **Trái sử dụng:** " .. currentFruit
-            }, "\n")
-            local bankBlock = table.concat({
-                "🟢 **BELI**   **" .. money(p.beli) .. "**",
-                "🟣 **FRAGMENTS**   **" .. money(p.fragments) .. " F**"
-            }, "\n")
+            -- V4.16: ONE Discord embed with separate profile/asset cards.
+            -- Preserve the existing thumbnail/image selection and all original in-game UI.
             local meleeBlock = linesFrom(melee, 7, 540)
-            if #melee==0 then meleeBlock = "*Chưa thấy võ trong phiên này*" end
-            local desc = table.concat({
-                profileBlock,
-                "━━━━━━━━━━━━━━━━━━",
-                section("💰  TÀI SẢN", bankBlock),
-                "━━━━━━━━━━━━━━━━━━",
-                section("🥊  VÕ (đang có / đã thấy trong phiên)", meleeBlock),
-                "━━━━━━━━━━━━━━━━━━",
-                section("🍇  KHO TRÁI", fruitBlock .. heldBlock)
-            }, "\n")
-            -- Chừa biên an toàn so với giới hạn embed Discord.
-            if #desc > 2800 then
-                desc=desc:sub(1,2650).."\n*Danh sách đã được rút gọn.*"
-            end
+            if #melee == 0 then meleeBlock = "*Chưa thấy võ trong phiên này*" end
+
             local embed = {
                 author = {name = "✦  TRUONG CODER • BLOX FRUITS"},
-                title = "👑  ACCOUNT REPORT   •   V4.15.1",
-                description = desc,
+                title = "👑  ACCOUNT REPORT   •   V4.16",
+                description = "👤 **@" .. user .. "**  •  *" .. display .. "*\n" ..
+                    "Thông tin tài khoản Blox Fruits được gửi từ TRUONGCODER HD.",
                 color = 0x7C3AED,
-                footer = {text = "TRUONG CODER HD V4.15.1  •  Chu kỳ "..tostring(math.floor(tonumber(S.accountReportMinutes) or 30)).." phút"},
+                fields = {
+                    {name = "⚡ LEVEL", value = "**" .. lv .. "**", inline = true},
+                    {name = "🧬 RACE", value = "**" .. race .. "**", inline = true},
+                    {name = "🌊 SEA", value = "**" .. sea .. "**", inline = true},
+                    {name = "🍈 TRÁI ĐANG DÙNG", value = "**" .. currentFruit .. "**", inline = false},
+                    {name = "💰 BELI", value = "🟢 **" .. money(p.beli) .. "**", inline = true},
+                    {name = "🔮 FRAGMENTS", value = "🟣 **" .. money(p.fragments) .. " F**", inline = true},
+                    {name = "🥊 VÕ ĐANG CÓ / ĐÃ THẤY", value = meleeBlock, inline = false},
+                    {name = "🍇 KHO TRÁI", value = fruitBlock .. heldBlock, inline = false}
+                },
+                footer = {text = "TRUONG CODER HD V4.16  •  Chu kỳ " .. tostring(math.floor(tonumber(S.accountReportMinutes) or 30)) .. " phút"},
                 timestamp = os.date("!%Y-%m-%dT%H:%M:%SZ")
             }
             if S.accountReportImages then
@@ -8262,194 +8248,6 @@ screen=create("ScreenGui",PlayerGui,{
     DisplayOrder=250,
     ZIndexBehavior=Enum.ZIndexBehavior.Sibling
 })
-
-
--- ================================================================
--- TRUONG CODER HD V4.16: compact PC-style account HUD
--- Read-only stats display; does not alter game currency or progression.
--- ================================================================
-local hud = corners(create("Frame", screen, {
-    Name = "TC_PREMIUM_ACCOUNT_HUD",
-    Size = UDim2.fromOffset(342, 174),
-    Position = UDim2.fromOffset(14, 14),
-    BackgroundColor3 = color(8, 13, 29),
-    BackgroundTransparency = 0.06,
-    BorderSizePixel = 0,
-    ZIndex = 5,
-    Active = true
-}), 13)
-border(hud, T.violet, 1.5, 0.12)
-create("UIGradient", hud, {
-    Color = ColorSequence.new(color(18, 24, 48), color(8, 13, 29)),
-    Rotation = 20
-})
-local hudHeader = corners(create("Frame", hud, {
-    Position = UDim2.fromOffset(8, 8),
-    Size = UDim2.new(1, -16, 0, 31),
-    BackgroundColor3 = color(35, 27, 65),
-    BackgroundTransparency = 0.05,
-    BorderSizePixel = 0,
-    ZIndex = 6
-}), 8)
-local hudName = label(hudHeader, "👑 TRUONGCODER  •  BLOX FRUITS", 13, T.text)
-hudName.Position = UDim2.fromOffset(10, 0)
-hudName.Size = UDim2.new(1, -20, 1, 0)
-hudName.ZIndex = 7
-hudName.TextXAlignment = Enum.TextXAlignment.Left
-
-local function hudCard(x, titleText, initial, accent)
-    local card = corners(create("Frame", hud, {
-        Position = UDim2.fromOffset(x, 47),
-        Size = UDim2.fromOffset(157, 38),
-        BackgroundColor3 = color(22, 30, 51),
-        BorderSizePixel = 0,
-        ZIndex = 6
-    }), 8)
-    border(card, accent, 1, 0.45)
-    local top = label(card, titleText, 9, T.muted)
-    top.Position = UDim2.fromOffset(8, 3)
-    top.Size = UDim2.new(1, -14, 0, 12)
-    top.ZIndex = 7
-    top.TextXAlignment = Enum.TextXAlignment.Left
-    local value = label(card, initial, 14, accent)
-    value.Position = UDim2.fromOffset(8, 16)
-    value.Size = UDim2.new(1, -14, 0, 18)
-    value.ZIndex = 7
-    value.TextXAlignment = Enum.TextXAlignment.Left
-    return value
-end
-local hudLevel = hudCard(8, "⚡ LEVEL  /  RACE", "Đang đọc...", T.cyan)
-local hudBeli = hudCard(177, "💰 BELI", "Đang đọc...", T.yellow)
-local hudFragments = hudCard(8, "🔮 FRAGMENTS", "Đang đọc...", T.violet)
-local hudFruit = hudCard(177, "🍈 TRÁI ĐANG DÙNG", "Đang đọc...", T.mint)
-hudFragments.Parent.Position = UDim2.fromOffset(8, 89)
-hudFruit.Parent.Position = UDim2.fromOffset(177, 89)
-
-local function makeHudBar(y, caption, accent)
-    local cap = label(hud, caption, 9, accent)
-    cap.Position = UDim2.fromOffset(10, y)
-    cap.Size = UDim2.fromOffset(58, 13)
-    cap.ZIndex = 7
-    cap.TextXAlignment = Enum.TextXAlignment.Left
-    local bg = corners(create("Frame", hud, {
-        Position = UDim2.fromOffset(69, y + 2),
-        Size = UDim2.fromOffset(211, 9),
-        BackgroundColor3 = color(39, 47, 67),
-        BorderSizePixel = 0,
-        ZIndex = 6
-    }), 5)
-    local fill = corners(create("Frame", bg, {
-        Size = UDim2.fromScale(1, 1),
-        BackgroundColor3 = accent,
-        BorderSizePixel = 0,
-        ZIndex = 7
-    }), 5)
-    local value = label(hud, "100%", 9, T.text)
-    value.Position = UDim2.fromOffset(287, y - 1)
-    value.Size = UDim2.fromOffset(40, 13)
-    value.ZIndex = 8
-    value.TextXAlignment = Enum.TextXAlignment.Right
-    return fill, value
-end
-local hpFill, hpValue = makeHudBar(134, "❤️ HP", color(65, 224, 137))
-local energyFill, energyValue = makeHudBar(153, "⚡ ENERGY", T.cyan)
-
-local function tcReadValue(keys)
-    for _, folder in ipairs({
-        LocalPlayer:FindFirstChild("Data"),
-        LocalPlayer:FindFirstChild("leaderstats"),
-        LocalPlayer
-    }) do
-        if folder then
-            for _, key in ipairs(keys) do
-                local obj = folder:FindFirstChild(key)
-                if obj and obj:IsA("ValueBase") then return obj.Value end
-                local attr = folder:GetAttribute(key)
-                if attr ~= nil then return attr end
-            end
-        end
-    end
-    return nil
-end
-local function tcFormatNumber(value)
-    local n = tonumber(value)
-    if not n then return "N/A" end
-    local abs = math.abs(n)
-    local suffix = ""
-    if abs >= 1e9 then n, suffix = n / 1e9, "B"
-    elseif abs >= 1e6 then n, suffix = n / 1e6, "M"
-    elseif abs >= 1e3 then n, suffix = n / 1e3, "K" end
-    if suffix ~= "" then return string.format("%.2f%s", n, suffix) end
-    local s = tostring(math.floor(n))
-    return s:reverse():gsub("(%d%d%d)", "%1."):reverse():gsub("^%.", "")
-end
-local lastHudRefresh = 0
-on(RunService.RenderStepped:Connect(function()
-    if not running or not hud or not hud.Parent then return end
-    if os.clock() - lastHudRefresh < 0.35 then return end
-    lastHudRefresh = os.clock()
-    local level = tcReadValue({"Level", "Lv"})
-    local race = tcReadValue({"Race", "race"})
-    local beli = tcReadValue({"Beli", "Money", "Cash"})
-    local fragments = tcReadValue({"Fragments", "Fragment"})
-    local fruit = tcReadValue({"DevilFruit", "BloxFruit", "Fruit"})
-    local energy = tcReadValue({"Energy", "CurrentEnergy", "EnergyValue"})
-    local maxEnergy = tcReadValue({"MaxEnergy", "Max_Energy"})
-    hudLevel.Text = "Lv " .. tcFormatNumber(level) .. "  •  " .. tostring(race or "N/A")
-    hudBeli.Text = tcFormatNumber(beli)
-    hudFragments.Text = tcFormatNumber(fragments)
-    hudFruit.Text = tostring(fruit or "Chưa rõ")
-    local char = LocalPlayer.Character
-    local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if hum then
-        hudHeader.BackgroundColor3 = hum.Health > 0 and color(27, 39, 61) or color(74, 27, 42)
-        local hpPct = math.clamp(hum.Health / math.max(hum.MaxHealth, 1), 0, 1)
-        hpFill.Size = UDim2.fromScale(hpPct, 1)
-        hpValue.Text = string.format("%d%%", math.floor(hpPct * 100 + 0.5))
-    end
-    local energyPct = nil
-    if tonumber(energy) and tonumber(maxEnergy) and tonumber(maxEnergy) > 0 then
-        energyPct = math.clamp(tonumber(energy) / tonumber(maxEnergy), 0, 1)
-    end
-    if energyPct then
-        energyFill.Size = UDim2.fromScale(energyPct, 1)
-        energyValue.Text = string.format("%d%%", math.floor(energyPct * 100 + 0.5))
-    else
-        energyFill.Size = UDim2.fromScale(1, 1)
-        energyValue.Text = "N/A"
-    end
-end))
-
--- Touch UI cosmetic pass: transparent control backplates only. The actual
--- Roblox touch controls and their input handlers remain enabled and clickable.
-local function styleTouchControls(root)
-    if not root then return end
-    for _, node in ipairs(root:GetDescendants()) do
-        local nm = string.lower(node.Name)
-        if node:IsA("GuiObject") and (
-            nm:find("thumbstick", 1, true) or nm:find("joystick", 1, true)
-            or nm:find("jumpbutton", 1, true)
-        ) then
-            pcall(function()
-                if node:IsA("ImageLabel") or node:IsA("ImageButton") then
-                    node.ImageTransparency = 1
-                end
-                if node:IsA("Frame") or node:IsA("TextButton") or node:IsA("ImageButton") then
-                    node.BackgroundTransparency = 1
-                end
-            end)
-        end
-    end
-end
-task.spawn(function()
-    local pg = LocalPlayer:WaitForChild("PlayerGui")
-    for _ = 1, 12 do
-        if not running then break end
-        local touch = pg:FindFirstChild("TouchGui")
-        if touch then styleTouchControls(touch) end
-        task.wait(1)
-    end
-end)
 
 -- Slim loading splash
 end -- end private report scope; release its local variables
@@ -9709,7 +9507,7 @@ task.spawn(function()
     loading:Destroy()
     hub.Visible=true
     uiReady=true
-    status("TRUONG CODER V4.16 PREMIUM HUD ĐÃ NẠP",true)
+    status("TRUONG CODER V4.15.1 ĐÃ NẠP • VÀO ACC ĐỂ TEST",true)
 end)
 
 task.spawn(function()
@@ -9724,5 +9522,5 @@ task.spawn(function()
 end)
 
 tab("ESP")
-print("[TC VERSION CHECK] TRUONG CODER HD V4.16 | PREMIUM HUD | GITHUB ONLY", "saved:", wasLoaded)
-notice("TRUONG CODER V4.16", "Premium HUD đã nạp.")
+print("[TC VERSION CHECK] TRUONG CODER HD V4.16 | 1 EMBED | MELEE FIX | GITHUB ONLY", "saved:", wasLoaded)
+notice("TRUONG CODER V4.15.1", "Đã nạp bản mới. Vào ACC > GỬI BÁO CÁO.")
